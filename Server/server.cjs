@@ -5,6 +5,7 @@ const port = 4000;
 const cors = require('cors');
 app.use(cors());
 
+// Allow requests from other origins
 app.use(function (req, res, next) {
     res.header("Access-Control-Allow-Origin", "*");
     res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
@@ -12,59 +13,67 @@ app.use(function (req, res, next) {
     next();
 });
 
+// Read data sent from the client
 const bodyParser = require('body-parser');
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 
+// Connect to MongoDB
 const mongoose = require('mongoose');
 mongoose.connect('YOUR_MONGODB_CONNECTION_STRING');
 
+// Create the movie schema
 const movieSchema = new mongoose.Schema({
     title: String,
     year: String,
     poster: String
 });
 
+// Create the Movie model
 const Movie = mongoose.model('Movie', movieSchema);
 
+// Home route
 app.get('/', (req, res) => {
   res.send('Hello World');
 });
 
-
+// Get all movies from the database
 app.get('/api/movies', async (req, res) => {
   const movies = await Movie.find({});
   res.json(movies);
 });
 
-// app.get('/api/movies', (req, res) => {
-//   const myMovies = [
-//     {
-//       "Title": "Avengers: Infinity War (server)",
-//       "Year": "2018",
-//       "imdbID": "tt4154756",
-//       "Type": "movie",
-//       "Poster": "https://m.media-amazon.com/images/M/MV5BMjMxNjY2MDU1OV5BMl5BanBnXkFtZTgwNzY1MTUwNTM@._V1_SX300.jpg"
-//     },
-//     {
-//       "Title": "Captain America: Civil War (server)",
-//       "Year": "2016",
-//       "imdbID": "tt3498820",
-//       "Type": "movie",
-//       "Poster": "https://m.media-amazon.com/images/M/MV5BMjQ0MTgyNjAxMV5BMl5BanBnXkFtZTgwNjUzMDkyODE@._V1_SX300.jpg"
-//     },
-//     {
-//       "Title": "World War Z (server)",
-//       "Year": "2013",
-//       "imdbID": "tt0816711",
-//       "Type": "movie",
-//       "Poster": "https://m.media-amazon.com/images/M/MV5BNDQ4YzFmNzktMmM5ZC00MDZjLTk1OTktNDE2ODE4YjM2MjJjXkEyXkFqcGdeQXVyNTA4NzY1MzY@._V1_SX300.jpg"
-//     }
-//   ]
-//   res.json({ myArray: myMovies });
-// })
+// Example movie data (not currently being used)
+/*
+app.get('/api/movies', (req, res) => {
+  const myMovies = [
+    {
+      "Title": "Avengers: Infinity War (server)",
+      "Year": "2018",
+      "imdbID": "tt4154756",
+      "Type": "movie",
+      "Poster": "https://m.media-amazon.com/images/M/MV5BMjMxNjY2MDU1OV5BMl5BanBnXkFtZTgwNzY1MTUwNTM@._V1_SX300.jpg"
+    },
+    {
+      "Title": "Captain America: Civil War (server)",
+      "Year": "2016",
+      "imdbID": "tt3498820",
+      "Type": "movie",
+      "Poster": "https://m.media-amazon.com/images/M/MV5BMjQ0MTgyNjAxMV5BMl5BanBnXkFtZTgwNjUzMDkyODE@._V1_SX300.jpg"
+    },
+    {
+      "Title": "World War Z (server)",
+      "Year": "2013",
+      "imdbID": "tt0816711",
+      "Type": "movie",
+      "Poster": "https://m.media-amazon.com/images/M/MV5BNDQ4YzFmNzktMmM5ZC00MDZjLTk1OTktNDE2ODE4YjM2MjJjXkEyXkFqcGdeQXVyNTA4NzY1MzY@._V1_SX300.jpg"
+    }
+  ]
+  res.json({ myArray: myMovies });
+})
+*/
 
-
+// Create a new movie
 app.post('/api/movies', async (req, res) => {
 
   const { title, year, poster } = req.body;
@@ -75,11 +84,13 @@ app.post('/api/movies', async (req, res) => {
   res.status(201).json({ message: 'Movie created successfully', movie: newMovie });
 })
 
+// Get one movie by ID
 app.get('/api/movie/:id', async (req, res) => {
   const movie = await Movie.findById(req.params.id);
   res.send(movie);
 });
 
+// Start the server
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
 });
