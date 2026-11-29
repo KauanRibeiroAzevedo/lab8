@@ -6,10 +6,10 @@ const cors = require('cors');
 app.use(cors());
 
 app.use(function (req, res, next) {
-  res.header("Access-Control-Allow-Origin", "*");
-  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
-  next();
+    res.header("Access-Control-Allow-Origin", "*");
+    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+    next();
 });
 
 const bodyParser = require('body-parser');
@@ -17,17 +17,15 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 
 const mongoose = require('mongoose');
-mongoose.connect('mongodb+srv://admin:admin@martinscluster.w5rtkz0.mongodb.net/');
+mongoose.connect('YOUR_MONGODB_CONNECTION_STRING');
 
 const movieSchema = new mongoose.Schema({
-  title: String,
-  year: String,
-  poster: String
+    title: String,
+    year: String,
+    poster: String
 });
 
 const Movie = mongoose.model('Movie', movieSchema);
-
-
 
 app.get('/', (req, res) => {
   res.send('Hello World');
